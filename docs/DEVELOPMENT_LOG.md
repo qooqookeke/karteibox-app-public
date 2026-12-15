@@ -158,7 +158,18 @@
 - **완성본 스토어 PNG 목업 6종 자동 렌더링(`scripts/render_store_assets.sh`)**:
   - 기존 빈 여백 배경만 있던 `feature_graphic_1024x500.png`를 **`KarteiBox` 로고·타이틀·설명 합성 완성본(1024×500)**으로 교체하고, 5장 스토어 스크린샷 PNG(`1080×1920`, `store_assets/screenshots/01~05.png`)를 헤드리스 브라우저로 2x 레티나 렌더링 및 시각 검수 완료 (`portfolio_public/assets/screenshots/`에도 반영).
 
-### 18. 스토어 런칭 전 최종 체크리스트 (회사 계정 작업)
+### 18. GitHub Private/Public 분리 배포, 실 AdMob 연동, 정식 서명 Release AAB & 클라우드 iOS CI 통과
+- **GitHub 이중 저장소 구축 완료**:
+  - Private 앱 저장소: `https://github.com/qooqookeke/karteibox-app-private`
+  - Public 포트폴리오 쇼케이스: `https://github.com/qooqookeke/karteibox-app-public`
+- **주식회사 창영 (`kokanut.cy@gmail.com`)** 개인정보처리방침·랜딩 반영 및 실제 Google AdMob 앱 ID(2)·광고 단위 ID(4)·게시자 ID(`app-ads.txt`) 프로덕션 반영 완료.
+- **정식 Android Upload Keystore 생성 & 서명 Release AAB 검증**:
+  - 외장 SSD `/Volumes/ssd_1tb/sdk/keystore/karteibox-upload-keystore.jks` (`RSA 2048bit`, 10,000일, `CN=KarteiBox, O=Changyoung Co Ltd`) 생성 및 gitignored `android/key.properties` 연동 (`chmod 600`).
+  - `scripts/build_android_release.sh` 실행 → **`build/app/outputs/bundle/release/app-release.aab` (61MB)** 생성 및 `jarsigner -verify`로 `Changyoung Co Ltd` 정식 서명 확인 완료.
+- **GitHub Actions Android + iOS 클라우드 빌드 100% 통과**:
+  - `Kartei CI & Store Build` 워크플로우(단어 검증 + `flutter analyze` + `flutter test` + Android APK/AAB + **`macos-latest` Xcode iOS Release 빌드**) 첫 실행 `success` 확인!
+
+### 19. 스토어 콘솔 제출 마지막 단계
 1. 실제 Android 단말 USB 연결 후 `adb install build/app/outputs/flutter-apk/app-debug.apk` 또는 `flutter run`으로 실기기 동작 확인.
 2. Google AdMob / Google Play Console / App Store Connect에 실제 앱 등록 후 `AdUnitIds`, `AndroidManifest.xml`, `Info.plist`, 개인정보처리방침 URL을 프로덕션 값으로 교체.
 3. 앱 아이콘·스플래시 디자인 적용, Release 서명(Keystore)으로 `flutter build appbundle --release` 및 iOS 아카이브 배포.
