@@ -4,13 +4,16 @@
 >
 > *(본 저장소는 상용 앱의 지식재산권 및 서명/수익화 보안 보호를 위해 **소스코드(Private 저장소)와 분리된 Public 문서·아키텍처 쇼케이스**로 운영됩니다.)*
 
-<!-- 런칭 후 아래 배지 링크를 실제 스토어 URL 및 랜딩페이지 URL로 교체하세요 -->
+<!-- 공식 사이트 및 스토어 링크 -->
 <p align="left">
+  <a href="https://karteibox.pages.dev">
+    <img src="https://img.shields.io/badge/Official_Website-karteibox.pages.dev-09090B?style=for-the-badge&logo=cloudflare-pages&logoColor=white" alt="Official Website" />
+  </a>
   <a href="https://play.google.com/store/apps/details?id=com.karteikarten.karteibox">
-    <img src="https://img.shields.io/badge/Google_Play-Launch_Link-18181B?style=for-the-badge&logo=google-play&logoColor=white" alt="Google Play" />
+    <img src="https://img.shields.io/badge/Google_Play-Coming_Soon-18181B?style=for-the-badge&logo=google-play&logoColor=white" alt="Google Play" />
   </a>
   <a href="https://apps.apple.com/app/id0000000000">
-    <img src="https://img.shields.io/badge/App_Store-Launch_Link-18181B?style=for-the-badge&logo=apple&logoColor=white" alt="App Store" />
+    <img src="https://img.shields.io/badge/App_Store-Coming_Soon-18181B?style=for-the-badge&logo=apple&logoColor=white" alt="App Store" />
   </a>
   <img src="https://img.shields.io/badge/Flutter-3.50-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/SQLite-Drift-16A34A?style=for-the-badge" alt="Drift SQLite" />
@@ -26,7 +29,7 @@
 | **목표** | 독일 카타이 카르텐(Leitner 5-Box) 간격 반복 암기법을 모바일에 최적화하여 Android & iOS 동시 출시 |
 | **핵심 기술** | Flutter 3.50 (Dart 3.14), Drift (SQLite), 자체 `ShadcnTheme` (Zinc Light/Dark), Flutter `l10n` (ARB), `flutter_tts`, `google_mobile_ads`, `in_app_purchase`, GitHub Actions CI/CD |
 | **어휘 데이터** | **CEFR A1~C2 5,986단어** (영한 예문 2,263개, 1.8MB) — 100% 상업적 이용 가능한 오픈 라이선스 정제 파이프라인 구축 |
-| **운영 비용** | **서버비 0원 (100% Offline-First)** + 정적 웹 호스팅(개인정보처리방침·`app-ads.txt`) |
+| **운영 비용** | **서버비 0원 (100% Offline-First)** + Cloudflare Pages 무료 정적 호스팅 ([karteibox.pages.dev](https://karteibox.pages.dev)) |
 | **글로벌 확장성** | `sourceLanguageCode` ↔ `targetLanguageCode` 양방향 언어쌍 스키마로 향후 한국어(TOPIK)·일본어(JLPT)·중국어(HSK)·스페인어(DELE) 무중단 확장 설계 |
 
 ---
@@ -54,10 +57,11 @@
 
 ### ③ 실기기 피드백 기반 카드 UX 고도화
 - **문제 발견**: 초기 버전의 하단 스와이프 버튼이 오히려 카드의 스와이프 가능성을 가리는 UX 마찰을 실기기 테스트에서 확인.
-- **개선**: 하단 버튼 바를 과감히 제거하고, ① 최초 1회 3장 온보딩, ② 첫 카드 미세 스와이프 넛지(Peek Nudge) + 95px 임계점 햅틱 진동, ③ 카드 좌측 상단 `되돌리기(↩)` · 우측 상단 `별표(★)` 대칭 레이아웃, ④ `앎/모름` → **`외웠어요 / 다시 보기`** 톤 개편으로 몰입도를 극대화.
+- **개선**: 하단 버튼 바를 과감히 제거하고, ① 최초 1회 3장 온보딩, ② 첫 카드 미세 스와이프 넛지(Peek Nudge) + 75px 임계점 햅틱 진동 및 `스와이프 방향 반전` 설정, ③ 카드 좌측 상단 `되돌리기(↩)` · 우측 상단 `별표(★)` 대칭 레이아웃, ④ `앎/모름` → **`외웠어요 / 다시 보기`** 톤 개편으로 몰입도를 극대화.
 
-### ④ 양대 마켓 수익화 & 플랫폼 리스크 사전 대응
-- 학습 몰입 보호를 위해 **학습 화면 무광고 원칙**을 세우고, 세션 완료 후 일일 빈도 제한(2회/일) 전면 광고 + 홈/캘린더/단어장 하단 배너 + 단건 `광고 영구 제거` 결제 및 Apple 심사 필수 `구매 복원(Restore Purchases)` 구현.
+### ④ 양대 마켓 수익화, 환불 자동 회수 & 플랫폼 리스크 사전 대응
+- 학습 몰입 보호를 위해 **학습 화면 무광고 원칙**을 세우고, 세션 완료 후 일일 빈도 제한(2회/일) 전면 광고 + 홈/캘린더/단어장 하단 배너 + 단건 `광고 영구 제거` 결제(₩2,900) 및 Apple 심사 필수 `구매 복원(Restore Purchases)` 구현.
+- 앱 실행·복귀 시 스토어 활성 구매 목록을 동기화해 **환불/취소된 주문은 자동으로 광고 제거 권한이 회수**되고, 오프라인 상태에서는 기존 유료 권한을 안전하게 보존하도록 설계.
 - iOS 무음 스위치 상태에서도 TTS 발음이 재생되도록 `AVAudioSessionCategory.playback` 설정 및 로컬 데이터 유실 대비 JSON 백업/복원 기능 탑재.
 
 ---
@@ -65,10 +69,11 @@
 ## 4. 상세 기술 문서 (Deep Dive Docs)
 
 - **[시스템 아키텍처 (docs/ARCHITECTURE.md)](docs/ARCHITECTURE.md)**: 3계층 구조, 양방향 글로벌 언어쌍 DB 스키마, Leitner 5-Box 규칙, shadcn/ui Zinc 디자인 토큰, 수익화 구조
-- **[상세 개발 일지 (docs/DEVELOPMENT_LOG.md)](docs/DEVELOPMENT_LOG.md)**: Day 1 기획부터 Kotlin→Flutter 전환, 5,986단어 파이프라인, APK 빌드, 실기기 UX 개선까지의 타임라인
-- **[트러블슈팅 기록 12선 (docs/TROUBLESHOOTING.md)](docs/TROUBLESHOOTING.md)**:
-  - macOS 내장 디스크(15GB) 제약 돌파를 위한 외장 SSD 전용 SDK/Gradle 격리 전략
-  - `google_mobile_ads 6.0.0` Gradle 9 빌드 실패 해결 (`9.3.0` 업그레이드)
-  - Flutter 3.50 `material_ui` & `ShadcnCard` 내부 `ListTile` Assertion 해결
-  - Drift `CardProgresses` 단수화 컴파일 오류(`@DataClassName`) 해결
-  - 대용량 5,986단어 JSON 시딩 시 `testWidgets` `FakeAsync` 정지 해결 등 실전 이슈 12건 수록
+- **[상세 개발 일지 (docs/DEVELOPMENT_LOG.md)](docs/DEVELOPMENT_LOG.md)**: Day 1 기획부터 Kotlin→Flutter 전환, 5,986단어 파이프라인, 서명 Release AAB, 실기기 UX 개선, Cloudflare Pages 배포까지의 전체 타임라인
+- **[트러블슈팅 기록 17선 (docs/TROUBLESHOOTING.md)](docs/TROUBLESHOOTING.md)**:
+  - macOS 내장 디스크(15GB) 제약 돌파를 위한 외장 SSD 전용 SDK/Gradle/Keystore 격리 전략 (`Issue #1, #13`)
+  - 오픈 사전 품사 폴백 오역 정제 및 교차 팩 중복 검증 파이프라인 구축 (`Issue #2, #3`)
+  - `google_mobile_ads 6.0.0` Gradle 9 빌드 실패 해결(`9.3.0`), R8 Play Core 누락 & AGP 9 JDK 21 Lint 크래시 해결 (`Issue #9, #14, #15`)
+  - GitHub Actions `ubuntu-latest` Android AAB 빌드 중 `No space left on device` 디스크 부족 해결 (`Issue #16`)
+  - Cloudflare Pages `_redirects`와 내장 Pretty URL 충돌(`/privacy` HTTP 308 무한 루프) 해결 (`Issue #17`)
+  - Flutter 3.50 `material_ui`, Drift `@DataClassName`, 대용량 JSON 시딩 `FakeAsync` 정지 해결 등 실전 이슈 17건 전량 수록

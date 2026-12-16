@@ -178,6 +178,19 @@
   - `.github/workflows/ci_release.yml`의 `build-android` 첫 단계에서 미사용 러너 패키지(`/usr/share/dotnet`, `/opt/ghc`, `/usr/local/share/boost`, `/usr/share/swift`)를 삭제해 **20GB+ 여유 공간 확보**.
   - 중복 Debug 빌드를 제거하고 Release AAB(`bundleRelease`)만 깔끔하게 빌드하도록 최적화.
   - `site/**`, `docs/**`, `portfolio_public/**`, `store_assets/**` 변경 시 불필요한 모바일 빌드가 돌지 않도록 `paths-ignore` 추가.
+  - 수정 후 워크플로우 전체 3개 작업(검증 1m16s · Android Release AAB 8m17s · iOS macOS 7m50s) 모두 성공 확인.
+
+---
+
+## Issue #17: Cloudflare Pages `_redirects`와 내장 Pretty URL 충돌로 인한 `/privacy` HTTP 308 무한 루프
+- **발생 일시**: 2026-12-16 (Cloudflare Pages 정적 사이트 배포 직후)
+- **증상**:
+  - `https://karteibox.pages.dev/privacy.html` 및 `/privacy` 요청 시 둘 다 `HTTP/2 308` (`location: /privacy`) 응답이 반복되어 브라우저에서 페이지가 열리지 않음 (`app-ads.txt`는 `HTTP 200` 정상).
+- **원인**:
+  - Cloudflare Pages는 기본적으로 `.html` 확장자를 숨긴 Pretty URL(`/privacy` → `privacy.html`)을 자동 서빙하고 `/privacy.html`을 `/privacy`로 `308` 리디렉션함.
+  - 이때 `site/_redirects`에 `/privacy /privacy.html 200` 규칙이 공존하면 내부 리라이트와 자동 Pretty URL 리디렉션이 충돌해 자기 자신을 가리키는 무한 `308` 루프가 발생함.
+- **해결**:
+  - `site/_redirects` 파일을 제거하여 Cloudflare Pages 내장 Pretty URL만 사용하도록 정리하고, `site/index.html` 및 `site/privacy.html` 내부 링크를 `/privacy`·`/`로 통일 → `/privacy` 정상 `HTTP 200` 복구.
 
 ---
 

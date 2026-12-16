@@ -162,15 +162,26 @@
 - **GitHub 이중 저장소 구축 완료**:
   - Private 앱 저장소: `https://github.com/qooqookeke/karteibox-app-private`
   - Public 포트폴리오 쇼케이스: `https://github.com/qooqookeke/karteibox-app-public`
-- **주식회사 창영 (`kokanut.cy@gmail.com`)** 개인정보처리방침·랜딩 반영 및 실제 Google AdMob 앱 ID(2)·광고 단위 ID(4)·게시자 ID(`app-ads.txt`) 프로덕션 반영 완료.
+- **Changyoung Co., Ltd. (`kokanut.cy@gmail.com`)** 개인정보처리방침·랜딩 반영 및 실제 Google AdMob 앱 ID(2)·광고 단위 ID(4)·게시자 ID(`app-ads.txt`) 프로덕션 반영 완료.
 - **정식 Android Upload Keystore 생성 & 서명 Release AAB 검증**:
   - 외장 SSD `/Volumes/ssd_1tb/sdk/keystore/karteibox-upload-keystore.jks` (`RSA 2048bit`, 10,000일, `CN=KarteiBox, O=Changyoung Co Ltd`) 생성 및 gitignored `android/key.properties` 연동 (`chmod 600`).
   - `scripts/build_android_release.sh` 실행 → **`build/app/outputs/bundle/release/app-release.aab` (61MB)** 생성 및 `jarsigner -verify`로 `Changyoung Co Ltd` 정식 서명 확인 완료.
-- **GitHub Actions Android + iOS 클라우드 빌드 100% 통과**:
-  - `Kartei CI & Store Build` 워크플로우(단어 검증 + `flutter analyze` + `flutter test` + Android APK/AAB + **`macos-latest` Xcode iOS Release 빌드**) 첫 실행 `success` 확인!
 
-### 19. 스토어 콘솔 제출 마지막 단계
-1. 실제 Android 단말 USB 연결 후 `adb install build/app/outputs/flutter-apk/app-debug.apk` 또는 `flutter run`으로 실기기 동작 확인.
-2. Google AdMob / Google Play Console / App Store Connect에 실제 앱 등록 후 `AdUnitIds`, `AndroidManifest.xml`, `Info.plist`, 개인정보처리방침 URL을 프로덕션 값으로 교체.
-3. 앱 아이콘·스플래시 디자인 적용, Release 서명(Keystore)으로 `flutter build appbundle --release` 및 iOS 아카이브 배포.
+### 19. Cloudflare Pages 공식 사이트 배포, Google Search Console 인증 & CI 디스크 최적화 검증
+- **Cloudflare Pages 무료 정적 호스팅 연동 완료**:
+  - 공식 웹사이트: `https://karteibox.pages.dev`
+  - 개인정보처리방침: `https://karteibox.pages.dev/privacy`
+  - AdMob 판매자 인증: `https://karteibox.pages.dev/app-ads.txt`
+  - GitHub `main` 브랜치와 자동 연동하여 `site/` 변경 시 20~30초 내 자동 재배포되도록 구성.
+- **트러블슈팅 해결 및 반영**:
+  - GitHub Actions `ubuntu-latest` Android AAB 빌드 디스크 부족(`Issue #16`)을 미사용 러너 패키지 정리 및 중복 Debug 빌드 제거로 해결 → 3개 Job(검증 · Android Release AAB · iOS macOS 빌드) 100% 통과 확인.
+  - Cloudflare Pages `_redirects`와 내장 Pretty URL 충돌로 발생한 `/privacy` HTTP 308 무한 루프(`Issue #17`)를 `_redirects` 제거 및 깔끔한 `/privacy` 경로 통일로 해결.
+- **스토어 계정 심사 준비**:
+  - Google Search Console URL 접두어 소유권 확인 HTML 메타 태그 반영 완료.
+  - Google Play Console 조직 계정 인증 신청 완료 및 Apple Developer 조직 심사 접수 준비 완료.
+
+### 20. 스토어 런칭 남은 단계
+1. Google Play Console / Apple Developer 조직 계정 심사 승인 완료.
+2. Google Play Console에 서명된 `app-release.aab` 업로드, 스토어 등록 문구·PNG 목업 6종 등록, 인앱결제 상품(`remove_ads_lifetime`, ₩2,900) 생성 후 출시.
+3. Apple App Store Connect 앱 등록, iOS 아카이브 배포 및 인앱결제·AdMob 연동 최종 검수.
 4. 글로벌 확장용 한국어(TOPIK) 덱(`en → ko`) 추가.
