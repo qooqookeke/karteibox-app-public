@@ -168,4 +168,17 @@
 
 ---
 
+## Issue #16: GitHub Actions `ubuntu-latest` Android AAB 빌드 중 `No space left on device`
+- **발생 일시**: 2026-12-16 (GitHub Actions `build-android` 잡)
+- **증상**:
+  - `flutter build apk --debug` 이후 이어서 `flutter build appbundle --release`를 실행하다 `:app:buildReleasePreBundle` 단계에서 `java.io.IOException: No space left on device` 발생.
+- **원인**:
+  - GitHub `ubuntu-latest` 기본 러너는 `.NET`, `GHC`, `Boost`, `Swift` 등 미사용 대형 패키지가 기본 설치되어 있어 가용 디스크가 ~14GB에 불과하며, Debug APK + Release AAB(R8/NDK)를 같은 잡에서 연달아 빌드하면 잔여 디스크가 소진됨.
+- **해결**:
+  - `.github/workflows/ci_release.yml`의 `build-android` 첫 단계에서 미사용 러너 패키지(`/usr/share/dotnet`, `/opt/ghc`, `/usr/local/share/boost`, `/usr/share/swift`)를 삭제해 **20GB+ 여유 공간 확보**.
+  - 중복 Debug 빌드를 제거하고 Release AAB(`bundleRelease`)만 깔끔하게 빌드하도록 최적화.
+  - `site/**`, `docs/**`, `portfolio_public/**`, `store_assets/**` 변경 시 불필요한 모바일 빌드가 돌지 않도록 `paths-ignore` 추가.
+
+---
+
 *(향후 실기기 테스트 및 스토어 심사 과정에서 발생하는 이슈도 이 문서에 계속 추가합니다.)*
