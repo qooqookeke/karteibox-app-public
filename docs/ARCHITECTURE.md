@@ -1,4 +1,4 @@
-# Kartei — System Architecture
+# KarteiBox — System Architecture
 
 > 독일의 **카타이 카르텐(Karteikarten / Leitner System)** 간격 반복 암기법을 기반으로 한 글로벌 멀티플랫폼(Android · iOS) 어휘 학습 앱 아키텍처 문서입니다.
 
@@ -12,7 +12,8 @@
 flowchart TB
     subgraph Presentation["Presentation Layer (Flutter + shadcn/ui Zinc Theme)"]
         Home["HomeScreen (5-Box & Daily Goal)"]
-        Study["StudyScreen (3D Flip & Swipe Card)"]
+        Onboarding["OnboardingScreen (3-Slide First-Run Guide)"]
+        Study["StudyScreen (Pure Swipe & 3D Flip Card)"]
         Cal["CalendarScreen (Monthly Grid & Daily Log)"]
         Vocab["VocabScreen (Search, Starred ★, Cram)"]
         Settings["SettingsScreen (i18n, TTS, Backup, IAP)"]
@@ -27,8 +28,7 @@ flowchart TB
     subgraph Core["Core Platform Services"]
         TTS["TtsService (Android/iOS Offline TTS)"]
         Notif["ReminderService (Daily Local Notifications)"]
-        Ad["AdService (AdMob Banner / Post-Session Interstitial)"]
-        Billing["BillingService (IAP Remove Ads + Restore)"]
+        Monetization["MonetizationService (AdMob + IAP + Refund Sync)"]
         L10n["AppLocalizations (ARB: ko, en, ...)"]
     end
 
@@ -81,7 +81,7 @@ flowchart TB
 
 ## 4. 카타이 카르텐(Leitner 5-Box) 스케줄링 규칙
 
-| 현재 박스 | 오른쪽 스와이프 (앎) | 다음 복습 주기 | 왼쪽 스와이프 (모름) |
+| 현재 박스 | 오른쪽 스와이프 (`외웠어요`) | 다음 복습 주기 | 왼쪽 스와이프 (`다시 보기`) |
 | :--- | :--- | :--- | :--- |
 | `Box 0` (신규) | `Box 1` | `+1일` | `Box 1` (`+1일`) + **오늘 세션 끝 재출제** |
 | `Box 1` | `Box 2` | `+2일` | `Box 1` (`+1일`) + **오늘 세션 끝 재출제** |
@@ -93,7 +93,8 @@ flowchart TB
 ### 일일 큐(Daily Queue) 우선순위
 1. 사용자가 설정한 `dailyWordLimit` (기본 20 / 30 / 50 / 커스텀) 내에서 **오늘 복습 기한이 도래한 카드(`nextReviewEpochDay <= today`)**를 `box ASC, nextReviewEpochDay ASC` 순으로 우선 배정합니다.
 2. 남은 할당량은 선택된 레벨 필터(`A1`~`C2`)의 **신규 카드(`box == 0`)**를 `frequencyRank ASC` 순으로 채웁니다.
-3. 세션 중 실수로 넘긴 카드는 **Undo 스택**으로 직전 DB 상태와 큐 위치까지 원자적으로 복원합니다.
+3. 세션 중 실수로 넘긴 카드는 카드 좌측 상단 `되돌리기(↩)` **Undo 스택**으로 직전 DB 상태와 큐 위치까지 원자적으로 복원합니다.
+4. 사용자 오른손/왼손 습관에 맞춰 `설정 > 스와이프 방향 반전`(`invertSwipeDirection`)을 지원하며, `75px` 드래그 임계점 햅틱 진동을 제공합니다.
 
 ---
 
@@ -112,8 +113,17 @@ flowchart TB
 
 - **학습 화면 무광고 원칙**: `StudyScreen`에는 배너·전면 광고를 일절 배치하지 않아 학습 몰입과 평점을 보호합니다.
 - **광고 노출 지점**:
-  - 홈/캘린더/단어장 하단 적응형 배너(`AdaptiveBanner`)
-  - 일일 학습 세션 완료 후 요약 닫기 시 전면 광고(`Interstitial`, 일일 빈도 제한 적용)
-- **광고 제거 결제 (`in_app_purchase`)**:
-  - 비소모성 단건 결제(`remove_ads_lifetime`) + iOS 심사 필수 요건인 **구매 복원(`Restore Purchases`)** 지원
-  - `EntitlementProvider`가 `isAdFree == true`가 되는 즉시 앱 전역의 모든 광고 위젯이 렌더링에서 제거됨
+  - 홈/캘린더/단어장 하단 배너(`AdBannerSlot` → Google AdMob `BannerAd`)
+  - 일일 학습 세션 완료 후 요약 닫기 시 전면 광고(`Interstitial`, 일일 최대 2회 빈도 제한)
+- **광고 제거 결제 (`in_app_purchase`) & 환불 자동 회수**:
+  - 비소모성 단건 결제(`remove_ads_lifetime`, 목표가 ₩2,900 / $1.99) + iOS 심사 필수 요건인 **구매 복원(`Restore Purchases`)** 지원
+  - `MonetizationService`가 `isAdFree == true`가 되는 즉시 앱 전역의 모든 광고 위젯을 `dispose` 및 렌더링에서 제거
+  - 앱 실행 및 포그라운드 복귀(`AppLifecycleState.resumed`) 시 `syncEntitlementWithStore()` / `reconcileOwnedProductIds()`로 스토어 활성 구매 목록을 대조해, **환불·취소된 주문은 자동으로 광고 제거 권한을 해제**하고 오프라인/네트워크 오류 시에는 기존 유료 권한을 안전하게 보존
+
+---
+
+## 7. 배포 & CI/CD 인프라 아키텍처 (서버비 0원)
+
+- **저장소 보안 분리**: 상용 앱 코드·서명 설정·AdMob ID는 **Private 저장소**(`karteibox-app-private`)에 보관하고, 아키텍처·개발 일지·트러블슈팅·스크린샷만 **Public 포트폴리오 저장소**(`karteibox-app-public`)로 스크립트(`scripts/sync_portfolio_public.sh`) 동기화.
+- **클라우드 CI/CD (GitHub Actions)**: 단어팩 무결성 검증 → `flutter analyze` → `flutter test` → `ubuntu-latest` Android Release AAB 빌드 → `macos-latest` 클라우드 iOS 빌드 자동화.
+- **공식 정적 웹 호스팅 (Cloudflare Pages 무료 플랜)**: `site/` 디렉터리를 Git 자동 배포로 연동해 공식 랜딩(`https://karteibox.pages.dev`), 개인정보처리방침(`/privacy`), AdMob 판매자 인증(`/app-ads.txt`)을 무제한 트래픽 무료 HTTPS로 서빙.

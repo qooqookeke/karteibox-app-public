@@ -72,7 +72,7 @@
 - **[상세 개발 일지 (docs/DEVELOPMENT_LOG.md)](docs/DEVELOPMENT_LOG.md)**: Day 1 기획부터 Kotlin→Flutter 전환, 5,986단어 파이프라인, 서명 Release AAB, 실기기 UX 개선, Cloudflare Pages 배포까지의 전체 타임라인
 - **[트러블슈팅 기록 17선 (docs/TROUBLESHOOTING.md)](docs/TROUBLESHOOTING.md)**:
   - macOS 내장 디스크(15GB) 제약 돌파를 위한 외장 SSD 전용 SDK/Gradle/Keystore 격리 전략 (`Issue #1, #13`)
-  - 오픈 사전 품사 폴백 오역 정제 및 교차 팩 중복 검증 파이프라인 구축 (`Issue #2, #3`)
+  - 오픈 사전 품사 폴백 오역 정제 및 교차 팩 중복 검증 파이프라인 구축 (`Issue #5, #10`)
   - `google_mobile_ads 6.0.0` Gradle 9 빌드 실패 해결(`9.3.0`), R8 Play Core 누락 & AGP 9 JDK 21 Lint 크래시 해결 (`Issue #9, #14, #15`)
   - GitHub Actions `ubuntu-latest` Android AAB 빌드 중 `No space left on device` 디스크 부족 해결 (`Issue #16`)
   - Cloudflare Pages `_redirects`와 내장 Pretty URL 충돌(`/privacy` HTTP 308 무한 루프) 해결 (`Issue #17`)
